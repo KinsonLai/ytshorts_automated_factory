@@ -13,6 +13,10 @@ SQLite persistence, background job queue, and Docker support.
 
 ## Architecture
 
+![System Architecture](docs/architecture.png)
+
+### Package Layout
+
 ```
 src/avc/
   config.py          # Pydantic-settings (env-based config)
@@ -41,6 +45,8 @@ src/avc/
 ```
 
 ### Pipeline Flow
+
+![Generation Pipeline](docs/pipeline.png)
 
 1. **Research** -- `search_trends` queries DuckDuckGo for recent viral content
 2. **Script** -- the LLM calls `submit_video_specification` with title, script,

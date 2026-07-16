@@ -1,82 +1,169 @@
 # Auto Video Creator
 
-An end-to-end pipeline that autonomously researches trending topics, writes
-scripts, generates voiceovers, sources royalty-free images, composites a 9:16
-short-form video, and uploads it to YouTube -- all driven by a large language
-model through OpenRouter.
+Autonomous AI-driven pipeline for researching, scripting, rendering, and
+publishing short-form video content. The agent researches trending topics via
+web search, writes a script, generates a voiceover, sources royalty-free
+images, composites a 9:16 video with subtitles and engagement overlays, and
+uploads it to YouTube -- all from a single API call or CLI command.
 
-Built as a desktop application with a dark-themed CustomTkinter GUI, this
-project demonstrates working knowledge of LLM tool-calling, video compositing
-with MoviePy, OAuth-based API integration, and multithreaded desktop UI design.
-
----
-
-## Features
-
-- **AI Research** -- the agent searches the web via DuckDuckGo for trending
-  topics from the last 24 hours to 30 days, picking subjects with high viral
-  potential.
-- **Script Generation** -- an LLM (DeepSeek, GPT-4o, or Claude) writes a 60-80
-  word script, viral title, hook text, description with hashtags, and image
-  queries. A detailed system prompt (`skills.md`) guides creative tone and
-  platform-specific optimisation.
-- **Text-to-Speech** -- Microsoft Edge TTS generates natural speech with
-  word-level timestamps for precise subtitle synchronisation.
-- **Stock Image Sourcing** -- a 3-tier fallback chain (Pixabay -> Pexels ->
-  DuckDuckGo) downloads unique images with content-hash deduplication.
-- **Video Compositing** -- MoviePy assembles random background chunks with
-  cross-fades, 9:16 crop, hook overlay, responsive subtitles, images matched to
-  subtitle segments, and optional enrichment overlays.
-- **Enrichment Overlays** -- countdown timer, quiz question/answer reveal,
-  progress bar, lower-third banner, and semi-transparent watermark.
-- **Background Music** -- optional royalty-free music from Pixabay, mixed at
-  low volume under the voiceover.
-- **YouTube Upload** -- Google OAuth 2.0 with multi-account support, automatic
-  token refresh, and session tracking.
-- **In-App Video Editor** -- trim and apply ffmpeg filters (blur, grayscale,
-  vignette) without leaving the application.
-- **Crash Resilience** -- AI-generated scripts are checkpointed to disk so a
-  crash or stop doesn't waste API tokens on re-generation.
-- **Ideas Archive** -- every video specification is logged with timestamp,
-  script, and metadata for review.
-- **Real-time Console** -- a colour-coded log view captures every `print()` from
-  the pipeline, running in a background thread so the UI stays responsive.
+Built with a clean-architecture package structure, FastAPI REST interface,
+SQLite persistence, background job queue, and Docker support.
 
 ---
 
 ## Architecture
 
 ```
-config.json        skills.md         client_secret*.json
-    |                  |                    |
-    v                  v                    v
-+---------------------------------------------------+
-|                     agent.py                       |
-|  - loads config, skills, and memory                |
-|  - runs the LLM tool-calling loop                  |
-|  - orchestrates TTS, render, and upload            |
-+---------------------------------------------------+
-    |          |          |            |
-    v          v          v            v
-+---------+ +--------+ +----------+ +-----------+
-| tools.py| |gui.py  | |uploader.py| |edge-tts   |
-|         | |        | |           | |ffmpeg     |
-| - search| | tabs:  | | - OAuth   | |MoviePy    |
-| - images| | Dashbd | | - multi-  | |Pixabay    |
-| - TTS   | | Gen    | |   account | |Pexels     |
-| - video | | Prev   | | - API     | |DuckDuckGo |
-| - edit  | | Editor | |   upload  | |OpenRouter |
-+---------+ | Ideas  | +-----------+ |Google API |
-            | Accts  |               +-----------+
-            | Settings|
-            +--------+
+src/avc/
+  config.py          # Pydantic-settings (env-based config)
+  logging.py         # structlog structured logging
+  models/            # Pydantic data models (VideoSpec, Job, Enrichment)
+  agent/             # LLM orchestration with tool-calling
+    orchestrator.py  # The AgentOrchestrator: generate -> render -> upload
+    tools.py         # JSON schemas for LLM function-calling
+    prompts.py       # System prompt management (prompts/skills.md)
+  pipeline/          # Video generation pipeline stages
+    research.py      # DuckDuckGo trend search
+    tts.py           # Microsoft Edge TTS with word-level SRT
+    images.py        # 3-tier image fallback (Pixabay -> Pexels -> DDG)
+    music.py         # Royalty-free music from Pixabay
+    subtitles.py     # Responsive subtitle rendering
+    enrich.py        # Countdown, quiz, progress bar, watermark
+    compose.py       # Full video compositing (MoviePy + ffmpeg)
+  upload/            # YouTube Data API v3 with multi-account OAuth
+  editor/            # FFmpeg-based video editing (trim, effects)
+  storage/           # SQLAlchemy ORM + repository pattern
+  api/               # FastAPI REST API
+    routes/          # Jobs, Specs, Accounts, Health endpoints
+  queue/             # Background worker (ThreadPoolExecutor)
+  cli/               # Typer CLI (avc generate, avc serve, avc worker)
+  gui/               # Optional CustomTkinter desktop GUI
 ```
 
-The agent module is the orchestrator. It reads the `skills.md` system prompt,
-wires up the LLM with function-calling tool schemas, and delegates every
-concrete operation (search, image download, TTS, video compositing, upload)
-to the tools and uploader modules. The GUI wraps this pipeline with a
-thread-safe progress bar, live console, and tabbed settings panels.
+### Pipeline Flow
+
+1. **Research** -- `search_trends` queries DuckDuckGo for recent viral content
+2. **Script** -- the LLM calls `submit_video_specification` with title, script,
+   hook text, description, and image queries
+3. **TTS** -- Microsoft Edge TTS generates audio + word-level SRT subtitles
+4. **Images** -- unique images sourced with content-hash deduplication
+5. **Music** -- optional royalty-free background music from Pixabay
+6. **Compose** -- MoviePy assembles random background chunks, 9:16 crop,
+   hook overlay, synced subtitles, images at segment boundaries, enrichment
+7. **Upload** -- YouTube Data API v3 with OAuth token auto-refresh
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.11+
+- ffmpeg / ffprobe on your PATH
+- ImageMagick (Windows only)
+
+### Installation
+
+```bash
+git clone https://github.com/KinsonLai/ytshorts_automated_factory.git
+cd ytshorts_automated_factory
+
+python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+### Configuration
+
+```bash
+cp .env.example .env
+# Edit .env with your API keys
+```
+
+Required API keys:
+- **OpenRouter** -- https://openrouter.ai/keys
+- **Pixabay** (optional) -- https://pixabay.com/api/docs/
+- **Pexels** (optional) -- https://www.pexels.com/api/
+- **Google OAuth** -- Create a project in Google Cloud Console, enable
+  YouTube Data API v3, download the client secret JSON as `client_secret.json`
+
+### Usage
+
+**CLI:**
+```bash
+avc generate                              # full generation cycle
+avc generate -i "focus on AI news"        # with custom instructions
+avc generate --no-upload                  # skip YouTube upload
+avc list-jobs                             # view recent jobs
+```
+
+**REST API:**
+```bash
+avc serve                                 # start API on :8000
+# Create a job:
+curl -X POST http://localhost:8000/api/v1/jobs \
+  -H "Content-Type: application/json" \
+  -d '{"custom_instructions": "", "auto_upload": true}'
+# Check status:
+curl http://localhost:8000/api/v1/jobs/{job_id}
+```
+
+**Background Worker:**
+```bash
+avc worker                                # start the worker process
+```
+
+**Docker:**
+```bash
+cd docker
+docker-compose up -d                      # starts API + worker
+```
+
+---
+
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | Health check |
+| POST | `/api/v1/jobs` | Create a generation job |
+| GET | `/api/v1/jobs` | List recent jobs |
+| GET | `/api/v1/jobs/{id}` | Get job status |
+| POST | `/api/v1/jobs/{id}/cancel` | Cancel a pending job |
+| GET | `/api/v1/specs` | List video specs |
+| GET | `/api/v1/specs/{id}` | Get a specific spec |
+| GET | `/api/v1/accounts` | List YouTube accounts |
+| POST | `/api/v1/accounts` | Add a YouTube account |
+| DELETE | `/api/v1/accounts/{name}` | Remove an account |
+
+Interactive docs available at `/docs` (Swagger) and `/redoc` (ReDoc).
+
+---
+
+## Configuration
+
+All settings are managed via environment variables with the `AVC_` prefix.
+See `.env.example` for the full list. Key settings:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `AVC_OPENROUTER_API_KEY` | | OpenRouter API key |
+| `AVC_AI_MODEL` | `deepseek/deepseek-v4-flash` | LLM model |
+| `AVC_AUTO_UPLOAD` | `true` | Auto-upload to YouTube |
+| `AVC_DATABASE_URL` | `sqlite:///avc.db` | Database connection string |
+| `AVC_API_PORT` | `8000` | API server port |
+| `AVC_WORKER_CONCURRENCY` | `2` | Background worker threads |
+| `AVC_LOG_LEVEL` | `INFO` | Logging level |
+| `AVC_LOG_FORMAT` | `console` | `console` or `json` |
+
+---
+
+## Testing
+
+```bash
+pytest tests/ -v --cov=avc --cov-report=term-missing
+ruff check src/ tests/
+mypy src/avc/
+```
 
 ---
 
@@ -84,168 +171,21 @@ thread-safe progress bar, live console, and tabbed settings panels.
 
 | Layer | Technology |
 |-------|-----------|
-| Language | Python 3.13 |
-| Desktop GUI | CustomTkinter, Pillow |
-| AI / LLM | OpenRouter API (OpenAI SDK), models: DeepSeek, GPT-4o, Claude 3.5 |
-| TTS | Microsoft Edge TTS (`edge-tts`) |
-| Video | MoviePy, ImageIO, ffmpeg / ffprobe |
-| Images | Pixabay API, Pexels API, DuckDuckGo Images (`duckduckgo_search`) |
-| Search | DuckDuckGo Text Search |
-| YouTube | Google API Python Client, google-auth-oauthlib |
-| HTTP | requests |
-
----
-
-## Setup
-
-### Prerequisites
-
-- **Python 3.10+** (developed on 3.13)
-- **ffmpeg** and **ffprobe** on your PATH
-- **ImageMagick** (Windows only -- MoviePy uses it for text rendering; on
-  Linux/macOS this is handled differently)
-- **API keys**: [OpenRouter](https://openrouter.ai/keys),
-  [Pixabay](https://pixabay.com/api/docs/),
-  [Pexels](https://www.pexels.com/api/)
-- **Google OAuth client secret**: Create a project in the
-  [Google Cloud Console](https://console.cloud.google.com/), enable the
-  YouTube Data API v3, and download the OAuth client secret JSON.
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/auto-video-creator.git
-cd auto-video-creator
-
-# Create and activate a virtual environment
-python -m venv venv
-source venv/bin/activate   # Linux/macOS
-venv\Scripts\activate      # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### Configuration
-
-1. **Copy `config.example.json` to `config.json`** and fill in your API keys:
-
-   ```json
-   {
-       "openrouter_api_key": "sk-or-v1-...",
-       "pixabay_api_key": "...",
-       "pexels_api_key": "...",
-       "ai_model": "deepseek/deepseek-v4-flash",
-       "bg_video": "assets/background_video.mp4",
-       "output_file": "outputs/final_short.mp4",
-       "tts_voice": "en-US-ChristopherNeural",
-       "imagemagick_path": "C:\\Program Files (x86)\\ImageMagick...\\magick.exe"
-   }
-   ```
-
-   All fields are configurable through the GUI's Settings tab as well.
-
-2. **Copy `client_secret.example.json` to `client_secret.json`** with your
-   Google OAuth credentials for YouTube upload. For multiple YouTube accounts,
-   create `client_secret_AccountName.json` files.
-
-3. **Place a background video** in `assets/`. This is used as the visual
-   backdrop for all generated Shorts. A 90+ second compilation of fast-paced
-   footage (parkour, city timelapse, etc.) works well.
-
-### Running
-
-**Desktop GUI:**
-```bash
-python gui.py
-```
-
-**Headless / CLI:**
-```bash
-python agent.py
-```
-
-The headless mode reads `config.json` and runs one generation cycle end-to-end.
-
----
-
-## Project Structure
-
-```
-auto-video-creator/
-|-- agent.py              # AI orchestrator and main pipeline
-|-- tools.py              # Video, audio, image, search, and enrichment logic
-|-- uploader.py           # YouTube OAuth and upload management
-|-- gui.py                # CustomTkinter desktop application
-|-- skills.md             # System prompt that guides the AI's creative output
-|-- requirements.txt      # Python dependencies
-|-- config.example.json   # Configuration template (copy to config.json)
-|-- client_secret.example.json  # Google OAuth template
-|-- LICENSE               # MIT License
-|-- .gitignore
-|-- assets/               # Background video and static assets (gitignored)
-|-- outputs/              # Generated videos (gitignored)
-```
-
----
-
-## Pipeline Flow
-
-1. **Memory Check** -- if a previous run left a valid script on disk, skip the
-   LLM round-trip to save tokens and time.
-2. **AI Generation** -- the LLM calls `search_trends` (DuckDuckGo) to find a
-   viral topic, then calls `submit_video_specification` with title, script,
-   hook text, description, and image queries.
-3. **TTS & Subtitles** -- Microsoft Edge TTS generates the voiceover with
-   per-word boundary timestamps, producing both `.mp3` and `.srt` files.
-4. **Background Music** -- an optional royalty-free track is downloaded from
-   Pixabay's music library.
-5. **Image Download** -- up to 4 unique images are sourced with content-hash
-   deduplication across the 3-tier fallback chain.
-6. **Video Composite** -- MoviePy slices 2-4 random chunks from the background
-   video, cross-fades between them, crops to 9:16, and layers hook text,
-   word-synced subtitles, images at subtitle segment boundaries, and any
-   requested enrichment overlays. Background music is mixed at 12% volume.
-7. **YouTube Upload** -- the final `.mp4` is uploaded as a public Short via the
-   YouTube Data API v3.
-8. **Cleanup** -- the memory checkpoint is deleted, temp files are removed, and
-   the script is archived to the ideas history.
-
----
-
-## Key Design Decisions
-
-- **Global settings via module variable**: `tools._agent_settings` is injected
-  once by `agent.configure_agent()` and read by every tool function. This keeps
-  function signatures clean but means the tools module depends on the agent
-  module calling `configure_agent` first.
-- **Print-based logging with stdout capture**: The GUI captures `stdout` in the
-  worker thread so every `print()` from the pipeline appears live in the
-  colour-coded console. This is simple and effective for a desktop app but
-  would be swapped for the `logging` module in a headless server deployment.
-- **Stream-copy trimming**: The editor uses ffmpeg's `-c copy` for lossless
-  trim operations. Effect overlays require re-encoding only the affected
-  segment.
-- **Token economy**: The memory checkpoint system means a crash during video
-  compositing doesn't require re-running the (expensive) LLM generation step.
-
----
-
-## Future Work
-
-Some ideas I'm considering for the next iteration:
-
-- Support for TikTok and Instagram Reels upload APIs
-- Scheduled generation (run every N hours in a cron-like loop)
-- Video templates with configurable layout and animation presets
-- A/B testing different hooks and thumbnails
-- Analytics dashboard pulling view/engagement data from YouTube
-- Web-based interface instead of a native desktop app
-- Direct background video generation via text-to-video models
+| Language | Python 3.11+ |
+| AI / LLM | OpenRouter API (OpenAI SDK) |
+| TTS | Microsoft Edge TTS |
+| Video | MoviePy, ffmpeg |
+| Images | Pixabay, Pexels, DuckDuckGo |
+| Upload | YouTube Data API v3 |
+| Config | pydantic-settings |
+| Logging | structlog |
+| API | FastAPI, Uvicorn |
+| Database | SQLAlchemy, SQLite |
+| CLI | Typer, Rich |
+| Container | Docker |
 
 ---
 
 ## License
 
-MIT -- see [LICENSE](LICENSE) for details.
+MIT -- see [LICENSE](LICENSE).

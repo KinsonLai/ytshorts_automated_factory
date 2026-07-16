@@ -1,46 +1,44 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
 *.egg-info/
+*.egg
 dist/
 build/
-*.egg
 
-# Virtual environment
-venv/
+# Virtual environments
 .venv/
+venv/
 env/
 
-# Sensitive files
+# Environment and secrets
+.env
+.env.*
+!.env.example
 config.json
-client_secret.json
-client_secret_*.json
+client_secret*.json
 !client_secret.example.json
 youtube_token*.json
 auth_sessions.json
-memory.json
+*.db
+*.sqlite
+*.sqlite3
 
-# Media outputs (keep repo small)
+# Media and generated artifacts
 *.mp4
 *.mp3
 *.jpg
 *.png
 *.srt
-*.gif
 *.webm
 *.mkv
 *.mov
 *.avi
-
-# Temp files
-temp_bg_*.mp4
-temp_*.mp4
-downloaded_image_*.jpg
-preview_snapshot.jpg
-voice.mp3
-voice.srt
-bg_music.mp3
+*.wav
+assets/
+outputs/
+temp/
+editor_temp/
 
 # IDE
 .vscode/
@@ -51,7 +49,10 @@ bg_music.mp3
 # OS
 .DS_Store
 Thumbs.db
-Desktop.ini
 
-# Editor temp
-editor_temp/
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/

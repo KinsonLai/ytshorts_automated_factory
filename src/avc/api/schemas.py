@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, Field
 
 from avc.models.enrichment import EnrichmentConfig
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 class GenerateRequest(BaseModel):

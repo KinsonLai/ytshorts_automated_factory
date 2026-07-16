@@ -7,18 +7,18 @@ single-machine usage.
 
 from __future__ import annotations
 
-import queue
 import threading
-import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from avc.api.schemas import GenerateRequest
 from avc.config import settings
 from avc.logging import get_logger, setup_logging
 from avc.models.job import JobStatus
 from avc.storage.repository import init_db, job_repo
+
+if TYPE_CHECKING:
+    from avc.api.schemas import GenerateRequest
 
 log = get_logger(__name__)
 

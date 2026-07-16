@@ -52,26 +52,34 @@ AGENT_TOOLS: list[dict[str, Any]] = [
                     },
                     "image_query": {
                         "type": "string",
-                        "description": "3-4 visual queries separated by '|' matching script sections.",
+                        "description": (
+                            "3-4 visual queries separated by '|' "
+                            "matching script sections."
+                        ),
                     },
                     "enrichment": {
                         "type": "object",
                         "description": "Optional engagement overlays.",
                         "properties": {
                             "countdown_enabled": {
-                                "type": "boolean", "description": "Add countdown timer at end.",
+                                "type": "boolean",
+                                "description": "Add countdown timer at end.",
                             },
                             "quiz_question": {
-                                "type": "string", "description": "Quiz question for engagement overlay.",
+                                "type": "string",
+                                "description": "Quiz question for engagement overlay.",
                             },
                             "quiz_answer": {
-                                "type": "string", "description": "Correct answer shown after a pause.",
+                                "type": "string",
+                                "description": "Correct answer shown after a pause.",
                             },
                             "progress_bar": {
-                                "type": "boolean", "description": "Add progress bar at bottom.",
+                                "type": "boolean",
+                                "description": "Add progress bar at bottom.",
                             },
                             "lower_third": {
-                                "type": "string", "description": "Lower-third text for channel branding.",
+                                "type": "string",
+                                "description": "Lower-third text for branding.",
                             },
                         },
                     },

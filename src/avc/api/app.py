@@ -18,7 +18,10 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Auto Video Creator API",
         version=__version__,
-        description="Autonomous AI-driven pipeline for generating and publishing short-form video content.",
+        description=(
+            "Autonomous AI-driven pipeline for generating and publishing "
+            "short-form video content."
+        ),
         docs_url="/docs",
         redoc_url="/redoc",
     )

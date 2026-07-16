@@ -1,6 +1,6 @@
 """Unit tests for the research pipeline."""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 
 def test_search_trends_success():

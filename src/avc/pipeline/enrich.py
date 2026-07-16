@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from moviepy.editor import (
-    ColorClip, CompositeVideoClip, TextClip,
+    ColorClip,
+    CompositeVideoClip,
+    TextClip,
 )
 
 from avc.config import settings

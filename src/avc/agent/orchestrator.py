@@ -15,7 +15,6 @@ from avc.agent.prompts import load_system_prompt
 from avc.agent.tools import AGENT_TOOLS
 from avc.config import settings
 from avc.logging import get_logger
-from avc.models.enrichment import EnrichmentConfig
 from avc.models.video_spec import VideoSpec, VideoSpecCreate
 from avc.pipeline.compose import create_video
 from avc.pipeline.music import download_background_music

@@ -6,24 +6,32 @@ enrichment overlays and composites them into a final 9:16 Short.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import random
 import subprocess
 from pathlib import Path
-from typing import Sequence
 
 from moviepy.editor import (
-    AudioFileClip, ColorClip, CompositeAudioClip, CompositeVideoClip,
-    ImageClip, TextClip, VideoFileClip, concatenate_videoclips,
+    AudioFileClip,
+    ColorClip,
+    CompositeAudioClip,
+    CompositeVideoClip,
+    ImageClip,
+    TextClip,
+    VideoFileClip,
+    concatenate_videoclips,
 )
 from moviepy.video.tools.subtitles import SubtitlesClip
 
-from avc.config import settings
 from avc.logging import get_logger
 from avc.models.enrichment import EnrichmentConfig
 from avc.pipeline.enrich import (
-    create_countdown_timer, create_lower_third, create_progress_bar,
-    create_quiz_overlay, create_watermark,
+    create_countdown_timer,
+    create_lower_third,
+    create_progress_bar,
+    create_quiz_overlay,
+    create_watermark,
 )
 from avc.pipeline.images import download_images
 from avc.pipeline.subtitles import make_subtitle_clip, parse_srt_segments
@@ -297,19 +305,13 @@ def create_video(
     finally:
         for obj in (audio, full_bg, final_video):
             if obj is not None:
-                try:
+                with contextlib.suppress(Exception):
                     obj.close()
-                except Exception:
-                    pass
         for tf in temp_files:
-            try:
+            with contextlib.suppress(Exception):
                 tf.unlink(missing_ok=True)
-            except Exception:
-                pass
         for ip in image_paths:
-            try:
+            with contextlib.suppress(Exception):
                 ip.unlink(missing_ok=True)
-            except Exception:
-                pass
 
     return output_file

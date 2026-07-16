@@ -1,6 +1,5 @@
 """Unit tests for configuration."""
 
-import os
 
 
 def test_settings_defaults():

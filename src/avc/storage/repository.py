@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timezone
-from typing import Sequence
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 from avc.config import settings
 from avc.logging import get_logger
 from avc.models.enrichment import EnrichmentConfig
 from avc.models.job import Job, JobStatus
 from avc.models.video_spec import VideoSpec
-from avc.storage.models import AccountRecord, Base, JobRecord, SpecRecord
+from avc.storage.models import Base, JobRecord, SpecRecord
 
 log = get_logger(__name__)
 
@@ -29,7 +27,7 @@ def init_db() -> None:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class JobRepository:

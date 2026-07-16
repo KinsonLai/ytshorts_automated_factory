@@ -7,7 +7,7 @@ assigned an ID it becomes a ``VideoSpec``.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -16,7 +16,7 @@ from avc.models.enrichment import EnrichmentConfig
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class VideoSpecCreate(BaseModel):

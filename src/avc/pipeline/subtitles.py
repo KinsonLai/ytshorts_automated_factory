@@ -135,7 +135,8 @@ def parse_srt_time(ts: str) -> float:
 
 def parse_srt_segments(srt_path: str) -> list[tuple[float, float, str]]:
     """Parse an SRT file into ``(start, end, text)`` tuples."""
-    content = open(srt_path, encoding="utf-8").read()
+    with open(srt_path, encoding="utf-8") as f:
+        content = f.read()
     pattern = (
         r"(\d+)\n"
         r"(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})\n"
@@ -143,5 +144,6 @@ def parse_srt_segments(srt_path: str) -> list[tuple[float, float, str]]:
     )
     segments: list[tuple[float, float, str]] = []
     for m in re.findall(pattern, content, re.DOTALL):
-        segments.append((parse_srt_time(m[1]), parse_srt_time(m[2]), m[3].strip().replace("\n", " ")))
+        text = m[3].strip().replace("\n", " ")
+        segments.append((parse_srt_time(m[1]), parse_srt_time(m[2]), text))
     return segments

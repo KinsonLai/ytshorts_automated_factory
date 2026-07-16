@@ -2,21 +2,22 @@
 
 from __future__ import annotations
 
+import contextlib
 import glob
+import json
 import os
 import shutil
 import threading
-import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import google_auth_oauthlib.flow
 from google.auth.exceptions import RefreshError, TransportError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
-import google_auth_oauthlib.flow
 
 from avc.config import settings
 from avc.logging import get_logger
@@ -58,7 +59,7 @@ def add_account(source: str, name: str) -> bool:
     try:
         shutil.copy2(source, dest)
         return True
-    except (IOError, OSError):
+    except OSError:
         return False
 
 
@@ -83,8 +84,8 @@ def get_auth_status(account: str = "Default") -> dict[str, Any]:
         "expires_in_minutes": None,
     }
     if token.exists():
-        try:
-            data = __import__("json").loads(token.read_text())
+        with contextlib.suppress(Exception):
+            data = json.loads(token.read_text())
             if data.get("refresh_token"):
                 status["is_authenticated"] = True
             if data.get("expiry"):
@@ -92,8 +93,6 @@ def get_auth_status(account: str = "Default") -> dict[str, Any]:
                 now = datetime.now(expiry.tzinfo)
                 status["expires_in_minutes"] = int((expiry - now).total_seconds() / 60)
                 status["is_authenticated"] = (expiry - now).total_seconds() > 0
-        except Exception:
-            pass
     return status
 
 
@@ -103,12 +102,10 @@ def _get_credentials(account: str) -> Credentials:
     creds: Credentials | None = None
 
     if token.exists():
-        try:
+        with contextlib.suppress(Exception):
             creds = Credentials.from_authorized_user_info(
-                __import__("json").loads(token.read_text()), SCOPES
+                json.loads(token.read_text()), SCOPES
             )
-        except Exception:
-            pass
 
     if creds and creds.valid:
         return creds

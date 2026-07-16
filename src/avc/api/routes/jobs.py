@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
 
 from avc.api.schemas import GenerateRequest, JobResponse
 from avc.models.job import Job, JobStatus
-from avc.storage.repository import job_repo, init_db
+from avc.storage.repository import init_db, job_repo
 
 router = APIRouter()
 

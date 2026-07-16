@@ -15,11 +15,12 @@ def run_gui() -> None:
 
     Raises ImportError if customtkinter is not installed.
     """
-    try:
-        import customtkinter as ctk
-    except ImportError:
+    import importlib
+
+    if importlib.util.find_spec("customtkinter") is None:
         raise ImportError(
-            "The GUI requires customtkinter. Install it with: pip install avc[gui]"
+            "The GUI requires customtkinter. "
+            "Install it with: pip install avc[gui]"
         )
 
     from avc.gui.app import App

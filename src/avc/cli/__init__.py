@@ -10,8 +10,6 @@ Usage::
 
 from __future__ import annotations
 
-import sys
-
 import typer
 from rich.console import Console
 from rich.table import Table
@@ -29,9 +27,15 @@ console = Console()
 
 @app.command()
 def generate(
-    instructions: str = typer.Option("", "--instructions", "-i", help="Custom instructions for the agent"),
-    model: str | None = typer.Option(None, "--model", "-m", help="Override the AI model"),
-    no_upload: bool = typer.Option(False, "--no-upload", help="Skip YouTube upload"),
+    instructions: str = typer.Option(
+        "", "--instructions", "-i", help="Custom instructions for the agent"
+    ),
+    model: str | None = typer.Option(
+        None, "--model", "-m", help="Override the AI model"
+    ),
+    no_upload: bool = typer.Option(
+        False, "--no-upload", help="Skip YouTube upload"
+    ),
 ) -> None:
     """Run a full generation cycle: research -> script -> render -> upload."""
     setup_logging()
@@ -65,7 +69,9 @@ def generate(
 
 
 @app.command(name="list-jobs")
-def list_jobs(limit: int = typer.Option(20, "--limit", "-n", help="Number of jobs to show")) -> None:
+def list_jobs(
+    limit: int = typer.Option(20, "--limit", "-n", help="Number of jobs to show"),
+) -> None:
     """List recent jobs from the database."""
     setup_logging()
     from avc.storage.repository import init_db, job_repo

@@ -62,6 +62,7 @@ gui = [
 avc = "avc.cli:app"
 avc-api = "avc.api.serve:main"
 avc-worker = "avc.queue.worker:main"
+avc-gui = "avc.gui:run_gui"
 
 [project.urls]
 Homepage = "https://github.com/KinsonLai/ytshorts_automated_factory"
@@ -83,7 +84,28 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "numpy",
+    "moviepy.*",
+    "google_auth_oauthlib.*",
+    "googleapiclient.*",
+    "customtkinter.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = false
+warn_unused_configs = false
+
+[[tool.mypy.overrides]]
+module = ["avc.gui.*"]
+disable_error_code = ["misc"]

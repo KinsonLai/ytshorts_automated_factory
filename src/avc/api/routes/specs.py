@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from fastapi import APIRouter, HTTPException
 
 from avc.api.schemas import SpecResponse
 from avc.storage.repository import init_db, spec_repo
 
+if TYPE_CHECKING:
+    from avc.models.video_spec import VideoSpec
+
 router = APIRouter()
 
 
-def _to_response(spec) -> SpecResponse:
+def _to_response(spec: VideoSpec) -> SpecResponse:
     return SpecResponse(
         id=spec.id, title=spec.title, script=spec.script,
         hook_text=spec.hook_text, image_query=spec.image_query,

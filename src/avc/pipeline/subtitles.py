@@ -111,10 +111,10 @@ def make_subtitle_clip(txt: str, target_w: int, color: str = "yellow") -> TextCl
     txt = sanitize_text(txt)
     max_w = target_w * 0.90
     fs = calc_font_size(txt, target_w)
-    lines = wrap_text(txt, fs, max_w)
+    lines = wrap_text(txt, fs, int(max_w))
     if len(lines) > 4:
         fs = max(int(target_w * 0.03), 18)
-        lines = wrap_text(txt, fs, max_w)
+        lines = wrap_text(txt, fs, int(max_w))
     return TextClip(
         "\n".join(lines),
         font="Arial-Bold",

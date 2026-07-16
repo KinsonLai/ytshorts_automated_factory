@@ -10,7 +10,7 @@ from __future__ import annotations
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from avc.config import settings
 from avc.logging import get_logger, setup_logging
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 log = get_logger(__name__)
 
 _executor: ThreadPoolExecutor | None = None
-_pending: dict[str, Future] = {}
+_pending: dict[str, Future[Any]] = {}
 _cancelled: set[str] = set()
 _lock = threading.Lock()
 

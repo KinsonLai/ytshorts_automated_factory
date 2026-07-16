@@ -63,6 +63,7 @@ class JobRepository:
         output_path: str | None = None,
         youtube_url: str | None = None,
         error: str | None = None,
+        video_spec_id: str | None = None,
     ) -> None:
         with _SessionLocal() as session:
             rec = session.get(JobRecord, job_id)
@@ -75,6 +76,8 @@ class JobRepository:
                 rec.output_path = output_path
             if youtube_url:
                 rec.youtube_url = youtube_url
+            if video_spec_id:
+                rec.video_spec_id = video_spec_id
             if error:
                 rec.error = error
             if status == JobStatus.RUNNING and not rec.started_at:

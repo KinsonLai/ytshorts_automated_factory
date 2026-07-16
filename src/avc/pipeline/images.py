@@ -66,13 +66,14 @@ def _try_pixabay(query: str) -> bytes | None:
     if not settings.pixabay_api_key:
         return None
     try:
+        params: dict[str, str | int] = {
+            "key": settings.pixabay_api_key, "q": query,
+            "image_type": "photo", "per_page": 5,
+            "orientation": "vertical", "safesearch": "true",
+        }
         resp = requests.get(
             "https://pixabay.com/api/",
-            params={
-                "key": settings.pixabay_api_key, "q": query,
-                "image_type": "photo", "per_page": 5,
-                "orientation": "vertical", "safesearch": "true",
-            },
+            params=params,
             timeout=15,
         )
         data = resp.json()
@@ -93,10 +94,13 @@ def _try_pexels(query: str) -> bytes | None:
     if not settings.pexels_api_key:
         return None
     try:
+        params: dict[str, str | int] = {
+            "query": query, "per_page": 5, "orientation": "portrait"
+        }
         resp = requests.get(
             f"{_PEXELS_BASE}/search",
             headers={"Authorization": settings.pexels_api_key},
-            params={"query": query, "per_page": 5, "orientation": "portrait"},
+            params=params,
             timeout=15,
         )
         if resp.status_code != 200:

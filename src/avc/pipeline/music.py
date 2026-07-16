@@ -22,12 +22,13 @@ def download_background_music(
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     try:
+        params: dict[str, str | int] = {
+            "key": settings.pixabay_api_key, "q": query,
+            "video_type": "music", "per_page": 3,
+        }
         resp = requests.get(
             "https://pixabay.com/api/videos/",
-            params={
-                "key": settings.pixabay_api_key, "q": query,
-                "video_type": "music", "per_page": 3,
-            },
+            params=params,
             timeout=15,
         ).json()
         for hit in resp.get("hits", []):

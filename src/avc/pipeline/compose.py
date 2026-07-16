@@ -11,6 +11,7 @@ import os
 import random
 import subprocess
 from pathlib import Path
+from typing import Any
 
 from moviepy.editor import (
     AudioFileClip,
@@ -231,7 +232,7 @@ def create_video(
 
         # subtitles
         try:
-            def _make_sub(txt):
+            def _make_sub(txt: str) -> Any:
                 return make_subtitle_clip(txt, target_w, color=subtitle_color)
             subtitles = SubtitlesClip(srt_file, _make_sub)
             if subtitles.subtitles:

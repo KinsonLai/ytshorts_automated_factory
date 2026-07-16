@@ -11,6 +11,21 @@ SQLite persistence, background job queue, and Docker support.
 
 ---
 
+## Desktop GUI
+
+The optional CustomTkinter desktop app lets you research, generate, and publish
+Shorts from a single window -- no CLI required. It shares the same orchestrator,
+storage, and queue as the API, so jobs, specs, and provider status stay in sync.
+
+![AVC Desktop GUI](docs/app_screenshot.png)
+
+```bash
+pip install avc[gui]
+avc-gui
+```
+
+---
+
 ## Architecture
 
 ![System Architecture](docs/architecture.png)

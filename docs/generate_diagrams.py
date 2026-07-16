@@ -11,11 +11,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.patches import FancyBboxPatch
+
+matplotlib.use("Agg")
 
 OUTPUT_DIR = Path(__file__).resolve().parent
 
@@ -163,10 +162,16 @@ def generate_architecture() -> Path:
     _arrow(ax, 120, 54, 120, 27, color=GREEN)
     _box(ax, 108, 20, 25, 5, "YouTube\nUploaded", "#da3633", fontsize=7, bold=True)
 
-    ax.text(70, 8, "Data flows top-down: entry points trigger the orchestrator, which calls pipeline stages,",
-            ha="center", fontsize=7, color=DIM)
-    ax.text(70, 5.5, "which depend on infrastructure modules, which communicate with external services.",
-            ha="center", fontsize=7, color=DIM)
+    ax.text(
+        70, 8,
+        "Data flows top-down: entry points trigger the orchestrator, which calls pipeline stages,",
+        ha="center", fontsize=7, color=DIM,
+    )
+    ax.text(
+        70, 5.5,
+        "which depend on infrastructure modules, which communicate with external services.",
+        ha="center", fontsize=7, color=DIM,
+    )
 
     out = OUTPUT_DIR / "architecture.png"
     fig.savefig(out, dpi=200, facecolor=BG, bbox_inches="tight", pad_inches=0.3)
@@ -209,7 +214,10 @@ def generate_pipeline() -> Path:
         _arrow(ax, steps[i][0] + 16, y_main + 3.5, x_end, y_main + 3.5, color=GREEN)
 
     # final output
-    _box(ax, 137, y_main, 16, 7, "Output\nfinal_short.mp4\n+ YouTube URL", GREEN, fontsize=6, bold=True)
+    _box(
+        ax, 137, y_main, 16, 7,
+        "Output\nfinal_short.mp4\n+ YouTube URL", GREEN, fontsize=6, bold=True,
+    )
     _arrow(ax, 133, y_main + 3.5, 137, y_main + 3.5, color=GREEN)
 
     # -- parallel inputs to compose step --

@@ -103,7 +103,7 @@ def _get_credentials(account: str) -> Credentials:
 
     if token.exists():
         with contextlib.suppress(Exception):
-            creds = Credentials.from_authorized_user_info(
+            creds = Credentials.from_authorized_user_info(  # type: ignore[no-untyped-call]
                 json.loads(token.read_text()), SCOPES
             )
 
@@ -113,8 +113,8 @@ def _get_credentials(account: str) -> Credentials:
     if creds and creds.expired and creds.refresh_token:
         try:
             with _refresh_lock:
-                creds.refresh(Request())
-            token.write_text(creds.to_json())
+                creds.refresh(Request())  # type: ignore[no-untyped-call]
+            token.write_text(creds.to_json())  # type: ignore[no-untyped-call]
             log.info("youtube.token_refreshed", account=account)
             return creds
         except (RefreshError, TransportError) as exc:

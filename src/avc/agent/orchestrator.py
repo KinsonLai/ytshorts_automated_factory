@@ -70,7 +70,7 @@ class AgentOrchestrator:
             log.info("agent.thinking")
             response = self.client.chat.completions.create(
                 model=self.model,
-                messages=messages,
+                messages=messages,  # type: ignore[call-overload]
                 tools=AGENT_TOOLS,
                 tool_choice="auto",
             )
